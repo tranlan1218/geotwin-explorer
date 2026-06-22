@@ -1,0 +1,491 @@
+@import url("https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700&family=Exo+2:wght@300;400;500;600&display=swap");
+
+:root {
+  --bg: #050c14;
+  --panel-bg: #080f1a;
+  --panel-border: #0d2235;
+  --accent: #00e5a0;
+  --accent2: #7b2fff;
+  --text: #e3e3e3;
+  --text-dim: #bab5b5;
+  --text-bright: #e3e3e3;
+  --track-bg: #0d2235;
+  --thumb: #00e5a0;
+  --btn-bg: #0d1f30;
+  --btn-hover: #112840;
+  --label-color: #00e5a0;
+  --panel-w: 272px;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+body {
+  background: var(--bg);
+  font-family: "Ubuntu", sans-serif;
+  color: var(--text);
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* ── Viewport ── */
+#viewport {
+  flex: 1;
+  position: relative;
+  z-index: 0;
+  overflow: hidden;
+  cursor: grab;
+}
+#viewport:active {
+  cursor: grabbing;
+}
+#terrain-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.viewport-label {
+  position: absolute;
+  bottom: 18px;
+  left: 18px;
+  font-family: "Orbitron", sans-serif;
+  font-size: 9px;
+  color: var(--text-dim);
+  letter-spacing: 0.15em;
+  pointer-events: none;
+}
+
+/* ── Panel ── */
+#panel {
+  width: 272px;
+  min-width: 272px;
+  background: var(--panel-bg);
+  border-left: 1px solid var(--panel-border);
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  scrollbar-width: thin;
+  scrollbar-color: #0d2235 transparent;
+}
+#panel::-webkit-scrollbar {
+  width: 3px;
+}
+#panel::-webkit-scrollbar-thumb {
+  background: #0d2235;
+}
+
+.panel-header {
+  padding: 18px 18px 12px;
+  border-bottom: 1px solid var(--panel-border);
+}
+.panel-title {
+  font-family: "Orbitron", sans-serif;
+  font-size: 15px;
+  letter-spacing: 0.1em;
+  color: var(--text-bright);
+}
+.panel-title span {
+  color: var(--accent);
+}
+.panel-subtitle {
+  font-size: 9px;
+  letter-spacing: 0.22em;
+  color: var(--text-dim);
+  margin-top: 2px;
+  text-transform: uppercase;
+}
+.panel-author {
+  font-size: 10px;
+  color: var(--accent);
+  margin-top: 3px;
+  opacity: 0.6;
+}
+
+/* ── Export ── */
+.export-row {
+  display: flex;
+  gap: 8px;
+  padding: 10px 18px;
+  border-bottom: 1px solid var(--panel-border);
+}
+.export-btn {
+  flex: 1;
+  background: var(--btn-bg);
+  border: 1px solid var(--panel-border);
+  color: var(--text);
+  font-family: "Orbitron", sans-serif;
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  padding: 7px 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  transition: all 0.15s;
+}
+.export-btn:hover {
+  background: var(--btn-hover);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.export-btn svg {
+  width: 12px;
+  height: 12px;
+}
+
+/* ── Analysis ── */
+.analysis-strip {
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--panel-border);
+  background: #05101a;
+}
+.analysis-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 4px;
+}
+.analysis-label {
+  font-size: 11px;
+  color: var(--text-dim);
+}
+.analysis-value {
+  font-family: "Ubuntu", sans-serif;
+  font-size: 11px;
+  color: var(--accent);
+}
+
+/* ── Section ── */
+.section {
+  border-bottom: 1px solid var(--panel-border);
+  padding: 13px 18px;
+}
+.section-title {
+  font-size: 9.5px;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--label-color);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.section-title svg {
+  width: 11px;
+  height: 11px;
+}
+.field-label {
+  font-size: 10px;
+  color: var(--text-dim);
+  margin-bottom: 5px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* ── Select ── */
+select {
+  width: 100%;
+  background: var(--btn-bg);
+  border: 1px solid var(--panel-border);
+  color: var(--text);
+  font-family: "Exo 2", sans-serif;
+  font-size: 12px;
+  padding: 7px 10px;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%234a6080'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  cursor: pointer;
+}
+select:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+/* ── Upload button ── */
+.upload-btn {
+  width: 100%;
+  background: var(--btn-bg);
+  border: 1px solid var(--panel-border);
+  color: var(--text-dim);
+  font-family: "Exo 2", sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  padding: 7px 10px;
+  cursor: pointer;
+  text-align: left;
+  margin-top: 7px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.15s;
+}
+.upload-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--btn-hover);
+}
+.upload-btn svg {
+  opacity: 0.6;
+  flex-shrink: 0;
+}
+
+/* ── Sliders ── */
+.slider-row {
+  margin-bottom: 12px;
+}
+.slider-header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 5px;
+}
+.slider-label {
+  font-size: 11px;
+  color: var(--text-dim);
+}
+.slider-value {
+  font-family: "Orbitron", sans-serif;
+  font-size: 10px;
+  color: var(--accent);
+}
+.slider-hint {
+  font-size: 10px;
+  color: var(--text-dim);
+  margin-top: 3px;
+  opacity: 0.55;
+}
+input[type="range"] {
+  -webkit-appearance: none;
+  width: 100%;
+  height: 3px;
+  background: var(--track-bg);
+  outline: none;
+  cursor: pointer;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: var(--thumb);
+  box-shadow: 0 0 5px var(--accent);
+  cursor: pointer;
+  transition: box-shadow 0.15s;
+}
+input[type="range"]::-webkit-slider-thumb:hover {
+  box-shadow: 0 0 10px var(--accent);
+}
+
+/* ── Mode buttons (Satellite / Wireframe / Elevation) ── */
+.mode-row {
+  display: flex;
+  gap: 5px;
+  margin-bottom: 14px;
+}
+.mode-btn {
+  flex: 1;
+  background: var(--btn-bg);
+  border: 1px solid var(--panel-border);
+  color: var(--text-dim);
+  font-family: "Exo 2", sans-serif;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  padding: 8px 2px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  transition: all 0.15s;
+  border-radius: 4px;
+}
+.mode-btn svg {
+  opacity: 0.6;
+}
+.mode-btn.active {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: rgba(0, 229, 160, 0.08);
+}
+.mode-btn.active svg {
+  opacity: 1;
+}
+.mode-btn:hover:not(.active) {
+  border-color: var(--text-dim);
+  color: var(--text);
+  background: var(--btn-hover);
+}
+
+/* ── Elevation bar ── */
+.elev-labels {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+.elev-labels span {
+  font-size: 9px;
+  color: var(--text-dim);
+}
+.elev-bar {
+  display: flex;
+  gap: 2px;
+  margin-bottom: 10px;
+}
+.elev-dot {
+  height: 14px;
+  border-radius: 2px;
+}
+
+/* ── Palette grid ── */
+.palette-grid {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 4px;
+}
+.swatch {
+  height: 20px;
+  border-radius: 3px;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all 0.12s;
+}
+.swatch:hover,
+.swatch.active {
+  border-color: var(--accent);
+  transform: scale(1.12);
+}
+
+/* ── Toggle switch ── */
+.toggle-switch {
+  position: relative;
+  width: 32px;
+  height: 18px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.toggle-switch input {
+  display: none;
+}
+.toggle-switch .track {
+  position: absolute;
+  inset: 0;
+  background: var(--track-bg);
+  border-radius: 9px;
+  transition: background 0.2s;
+}
+.toggle-switch input:checked ~ .track {
+  background: var(--accent);
+}
+.toggle-switch .thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  background: white;
+  border-radius: 50%;
+  transition: left 0.2s;
+}
+.toggle-switch input:checked ~ .thumb {
+  left: 16px;
+}
+
+/* ── Environment section ── */
+.env-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+}
+.env-label {
+  font-size: 11px;
+  color: var(--text-dim);
+}
+.color-pick {
+  width: 38px;
+  height: 22px;
+  padding: 2px;
+  border: 1px solid var(--panel-border);
+  background: var(--btn-bg);
+  cursor: pointer;
+  border-radius: 3px;
+}
+.env-cinematic {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--panel-border);
+}
+
+/* ── 2D Heading Compass ── */
+.compass {
+  position: fixed;
+  top: 18px;
+  left: 18px;
+  width: 80px;
+  height: 80px;
+  pointer-events: none;
+  z-index: 50;
+  filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.45));
+}
+.compass-bg {
+  fill: rgba(8, 15, 26, 0.78);
+}
+.compass-ring {
+  fill: none;
+  stroke: var(--panel-border);
+  stroke-width: 1.5;
+}
+.compass-label {
+  font-family: "Orbitron", sans-serif;
+  font-size: 10px;
+  fill: var(--text-dim);
+  text-anchor: middle;
+  dominant-baseline: middle;
+  letter-spacing: 0.02em;
+}
+.compass-n {
+  font-size: 14px;
+  font-weight: 700;
+  fill: var(--accent);
+}
+#compass-needle {
+  transform-origin: 40px 40px;
+}
+.needle-north {
+  fill: #ff3b3b;
+}
+.needle-south {
+  fill: #7a8699;
+}
+.needle-pivot {
+  fill: var(--text-bright);
+  opacity: 0.85;
+}
+
+/* ── 3D Orientation Gizmo ── */
+.gizmo {
+  position: fixed;
+  bottom: 18px;
+  right: calc(var(--panel-w) + 18px);
+  width: 118px;
+  height: 118px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: rgba(8, 15, 26, 0.82);
+  border: 1px solid var(--panel-border);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+  pointer-events: none;
+  z-index: 50;
+}
+#gizmo-canvas {
+  width: 118px;
+  height: 118px;
+  display: block;
+}

@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <title>GeoTwin</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div id="viewport">
+      <canvas id="terrain-canvas"></canvas>
+      <div class="viewport-label">
+        LEFT-DRAG ROTATE · RIGHT-DRAG PAN · SCROLL ZOOM
+      </div>
+
+      <!-- 2D heading compass: fixed N/E/S/W dial, needle points true North -->
+      <div id="compass" class="compass">
+        <svg viewBox="0 0 80 80" width="80" height="80">
+          <circle cx="40" cy="40" r="37" class="compass-bg" />
+          <circle cx="40" cy="40" r="37" class="compass-ring" />
+          <text x="40" y="15" class="compass-label compass-n">N</text>
+          <text x="65" y="42" class="compass-label">E</text>
+          <text x="40" y="69" class="compass-label">S</text>
+          <text x="15" y="42" class="compass-label">W</text>
+          <g id="compass-needle">
+            <polygon points="40,11 35,40 40,34 45,40" class="needle-north" />
+            <polygon points="40,69 35,40 40,46 45,40" class="needle-south" />
+            <circle cx="40" cy="40" r="2.6" class="needle-pivot" />
+          </g>
+        </svg>
+      </div>
+
+      <!-- 3D orientation gizmo: separate mini renderer, synced to main camera -->
+      <div id="gizmo" class="gizmo">
+        <canvas id="gizmo-canvas" width="118" height="118"></canvas>
+      </div>
+    </div>
+
+    <div id="panel">
+      <!-- Header -->
+      <div class="panel-header">
+        <div class="panel-title">GeoTwin <span> EXPLORER</span></div>
+        <!--<div class="panel-subtitle">3D Visualization Engine</div>-->
+        <div class="panel-author">Author: Lan Tran-Thi Ngoc</div>
+      </div>
+
+      <!-- Analysis -->
+      <div class="analysis-strip">
+        <div class="section-title" style="margin-bottom: 8px">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" /></svg
+          >ANALYSIS
+        </div>
+        <div class="analysis-row">
+          <span class="analysis-label">Min Elev</span
+          ><span class="analysis-value" id="min-elev">—</span>
+        </div>
+        <div class="analysis-row">
+          <span class="analysis-label">Max Elev</span
+          ><span class="analysis-value" id="max-elev">—</span>
+        </div>
+        <div class="analysis-row">
+          <span class="analysis-label">Resolution</span
+          ><span class="analysis-value" id="resolution">—</span>
+        </div>
+      </div>
+
+      <!-- Data Sources -->
+      <div class="section">
+        <div class="section-title">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
+            <polyline points="17 8 12 3 7 8" />
+            <line x1="12" y1="3" x2="12" y2="15" /></svg
+          >DATA SOURCES
+        </div>
+        <div class="field-label">
+          <svg
+            width="10"
+            height="10"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <circle cx="12" cy="12" r="10" />
+            <line x1="2" y1="12" x2="22" y2="12" />
+            <path d="M12 2a15.3 15.3 0 010 20M12 2a15.3 15.3 0 000 20" />
+          </svg>
+          Sample Locations
+        </div>
+        <select id="sample-location" onchange="loadSampleLocation(this.value)">
+          <option value="">Select a location…</option>
+        </select>
+        <button
+          class="upload-btn"
+          onclick="document.getElementById('tex-upload').click()"
+        >
+          <svg
+            width="11"
+            height="11"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <rect x="3" y="3" width="18" height="18" rx="2" />
+            <path d="M3 15l5-5 4 4 3-3 6 6" />
+          </svg>
+          Upload Satellite Texture(.png)
+        </button>
+        <input
+          type="file"
+          id="tex-upload"
+          accept=".png,.jpg,.jpeg"
+          style="display: none"
+        />
+        <button
+          class="upload-btn"
+          onclick="document.getElementById('dem-upload').click()"
+        >
+          <svg
+            width="11"
+            height="11"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+          </svg>
+          Upload DEM (.tiff)
+        </button>
+        <input
+          type="file"
+          id="dem-upload"
+          accept=".json"
+          style="display: none"
+        />
+      </div>
+
+      <!-- Terrain Geometry -->
+      <div class="section">
+        <div class="section-title">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <polygon points="12 2 2 7 12 12 22 7 12 2" />
+            <polyline points="2 17 12 22 22 17" />
+            <polyline points="2 12 12 17 22 12" /></svg
+          >TERRAIN GEOMETRY
+        </div>
+        <div class="slider-row">
+          <div class="slider-header">
+            <span class="slider-label">Vertical Exaggeration</span
+            ><span class="slider-value" id="vex-val">2.0×</span>
+          </div>
+          <input
+            type="range"
+            id="vex"
+            min="0.5"
+            max="15"
+            step="0.1"
+            value="2.0"
+            oninput="updateTerrain()"
+          />
+        </div>
+        <div class="slider-row">
+          <div class="slider-header">
+            <span class="slider-label">Mesh Resolution</span
+            ><span class="slider-value" id="res-val">256px</span>
+          </div>
+          <input
+            type="range"
+            id="mesh-res"
+            min="32"
+            max="512"
+            step="32"
+            value="256"
+            oninput="updateTerrain()"
+          />
+          <div class="slider-hint">Higher = Smoother; Lower = Lighter.</div>
+        </div>
+      </div>
+
+      <!-- Visualization -->
+      <div class="section">
+        <div class="section-title">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <circle cx="12" cy="12" r="10" />
+            <path
+              d="M2 12h20M12 2a15.3 15.3 0 010 20M12 2a15.3 15.3 0 000 20"
+            /></svg
+          >VISUALIZATION
+        </div>
+
+        <!-- 3 mode buttons -->
+        <div class="mode-row">
+          <button
+            class="mode-btn active"
+            id="sat-btn"
+            onclick="setVizMode('satellite')"
+          >
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <rect x="3" y="3" width="18" height="18" rx="2" />
+              <circle cx="8.5" cy="8.5" r="1.5" />
+              <polyline points="21 15 16 10 5 21" />
+            </svg>
+            <span>Satellite</span>
+          </button>
+          <button
+            class="mode-btn"
+            id="wf-btn"
+            onclick="setVizMode('wireframe')"
+          >
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <polygon points="12 2 22 20 2 20" />
+              <line x1="12" y1="2" x2="2" y2="20" />
+              <line x1="12" y1="2" x2="22" y2="20" />
+              <line x1="7" y1="11" x2="17" y2="11" />
+            </svg>
+            <span>Wireframe</span>
+          </button>
+          <button
+            class="mode-btn"
+            id="elev-btn"
+            onclick="setVizMode('elevation')"
+          >
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+            </svg>
+            <span>Elevation</span>
+          </button>
+        </div>
+
+        <div class="elev-labels">
+          <span>Low</span><span>Mid</span><span>High</span>
+        </div>
+        <div class="elev-bar" id="elev-bar"></div>
+        <div class="palette-grid" id="palette-grid"></div>
+      </div>
+
+      <!-- Environment -->
+      <div class="section">
+        <div class="section-title">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <circle cx="12" cy="12" r="5" />
+            <line x1="12" y1="1" x2="12" y2="3" />
+            <line x1="12" y1="21" x2="12" y2="23" />
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+            <line x1="1" y1="12" x2="3" y2="12" />
+            <line x1="21" y1="12" x2="23" y2="12" />
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" /></svg
+          >ENVIRONMENT
+        </div>
+
+        <!-- Background color -->
+        <div class="env-row">
+          <span class="env-label">Background</span>
+          <input
+            type="color"
+            id="bg-color"
+            value="#050c14"
+            oninput="setBgColor(this.value)"
+            class="color-pick"
+          />
+        </div>
+
+        <!-- Sun angle -->
+        <div class="slider-row" style="margin-top: 12px">
+          <div class="slider-header">
+            <span class="slider-label">Sun Angle</span
+            ><span class="slider-value">—</span>
+          </div>
+          <input
+            type="range"
+            id="sun-angle"
+            min="0"
+            max="360"
+            step="5"
+            value="225"
+            oninput="setSunAngle(this.value)"
+          />
+        </div>
+
+        <!-- Exposure -->
+        <div class="slider-row">
+          <div class="slider-header">
+            <span class="slider-label">Exposure</span
+            ><span class="slider-value" id="exp-val">0.6</span>
+          </div>
+          <input
+            type="range"
+            id="exposure"
+            min="0.3"
+            max="3.0"
+            step="0.1"
+            value="0.6"
+            oninput="setExposure(this.value)"
+          />
+        </div>
+
+        <!-- Cinematic rotate -->
+        <div class="env-cinematic">
+          <div class="env-row">
+            <div style="display: flex; align-items: center; gap: 8px">
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="var(--accent)"
+                stroke-width="2"
+              >
+                <polyline points="23 4 23 10 17 10" />
+                <path d="M20.49 15a9 9 0 11-2.12-9.36L23 10" />
+              </svg>
+              <span
+                class="env-label"
+                style="
+                  color: var(--text-bright);
+                  font-size: 12px;
+                  font-weight: 600;
+                "
+                >Cinematic Rotate</span
+              >
+            </div>
+            <label class="toggle-switch">
+              <input
+                type="checkbox"
+                id="cin-toggle"
+                onchange="setCinematic(this.checked)"
+              />
+              <span class="track"></span><span class="thumb"></span>
+            </label>
+          </div>
+          <div class="slider-row" style="margin-top: 8px">
+            <div class="slider-header">
+              <span class="slider-label">Speed</span
+              ><span class="slider-value" id="cin-speed-val">0.5</span>
+            </div>
+            <input
+              type="range"
+              id="cin-speed"
+              min="0.05"
+              max="3.0"
+              step="0.05"
+              value="0.5"
+              oninput="setCinematicSpeed(this.value)"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Download -->
+      <div class="section">
+        <div class="section-title">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" /></svg
+          >DOWNLOAD
+        </div>
+        <div class="export-row">
+          <button class="export-btn" onclick="exportIMG()">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <rect x="3" y="3" width="18" height="18" rx="2" />
+              <path d="M3 15l5-5 4 4 3-3 6 6" /></svg
+            >IMG
+          </button>
+          <button class="export-btn" onclick="exportSTL()">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
+              <polyline points="14 2 14 8 20 8" /></svg
+            >STL
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="data.js"></script>
+    <script src="main.js"></script>
+  </body>
+</html>
