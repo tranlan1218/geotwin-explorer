@@ -13,6 +13,11 @@
         LEFT-DRAG ROTATE · RIGHT-DRAG PAN · SCROLL ZOOM
       </div>
 
+      <div id="basemap-credit" class="basemap-credit" hidden>
+        Powered by Esri · Imagery: Esri, Maxar, Earthstar Geographics, and the
+        GIS User Community · Relief: Terrain Tiles (Mapzen, SRTM and others)
+      </div>
+
       <!-- 2D heading compass: fixed N/E/S/W dial, needle points true North -->
       <div id="compass" class="compass">
         <svg viewBox="0 0 80 80" width="80" height="80">
@@ -139,12 +144,12 @@
           >
             <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
           </svg>
-          Upload DEM (.tiff)
+          Upload DEM (.tif, .json)
         </button>
         <input
           type="file"
           id="dem-upload"
-          accept=".json"
+          accept=".tif,.tiff,.json"
           style="display: none"
         />
       </div>
@@ -346,6 +351,89 @@
           />
         </div>
 
+        <!-- Satellite basemap around the DEM -->
+        <div class="env-cinematic">
+          <div class="env-row">
+            <span
+              class="env-label"
+              style="
+                color: var(--text-bright);
+                font-size: 12px;
+                font-weight: 600;
+              "
+              >Satellite Basemap</span
+            >
+            <label class="toggle-switch">
+              <input
+                type="checkbox"
+                id="basemap-toggle"
+                checked
+                autocomplete="off"
+                onchange="setBasemap(this.checked)"
+              />
+              <span class="track"></span><span class="thumb"></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Golden Sky (Satellite mode only) -->
+        <div class="env-cinematic">
+          <div class="env-row">
+            <span
+              class="env-label"
+              style="
+                color: var(--text-bright);
+                font-size: 12px;
+                font-weight: 600;
+              "
+              >Golden Sky</span
+            >
+            <label class="toggle-switch">
+              <input
+                type="checkbox"
+                id="sky-toggle"
+                checked
+                autocomplete="off"
+                onchange="setGoldenSky(this.checked)"
+              />
+              <span class="track"></span><span class="thumb"></span>
+            </label>
+          </div>
+          <div class="slider-row" style="margin-top: 8px">
+            <div class="slider-header">
+              <span class="slider-label">Time of Day</span
+              ><span class="slider-value" id="sky-time-val">Golden hour</span>
+            </div>
+            <input
+              type="range"
+              id="sky-time"
+              min="0"
+              max="1"
+              step="0.01"
+              value="0"
+              autocomplete="off"
+              oninput="setSkyTime(this.value)"
+            />
+          </div>
+          <div class="slider-row">
+            <div class="slider-header">
+              <span class="slider-label">Haze</span
+              ><span class="slider-value" id="sky-haze-val">1.0×</span>
+            </div>
+            <input
+              type="range"
+              id="sky-haze"
+              min="0"
+              max="3"
+              step="0.1"
+              value="1"
+              autocomplete="off"
+              oninput="setSkyHaze(this.value)"
+            />
+            <div class="slider-hint">Satellite mode only.</div>
+          </div>
+        </div>
+
         <!-- Cinematic rotate -->
         <div class="env-cinematic">
           <div class="env-row">
@@ -441,6 +529,9 @@
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script src="data.js"></script>
+    <script src="golden-sky.js"></script>
+    <script src="basemap.js"></script>
+    <script src="dem-upload.js"></script>
     <script src="main.js"></script>
   </body>
 </html>

@@ -1,0 +1,12 @@
+# OS / editor junk
+.DS_Store
+Thumbs.db
+.vscode/
+*.swp
+
+# Local testing artifacts (if you use a Node-based dev server)
+node_modules/
+npm-debug.log*
+
+# Personal export output (PNG/STL exports saved while testing locally)
+*.local.png

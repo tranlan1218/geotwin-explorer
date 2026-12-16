@@ -58,6 +58,16 @@ body {
   pointer-events: none;
 }
 
+.basemap-credit {
+  position: absolute;
+  bottom: 4px;
+  left: 18px;
+  font-size: 9px;
+  color: #fff;
+  text-shadow: 0 0 3px #000, 0 0 2px #000;
+  pointer-events: none;
+}
+
 /* ── Panel ── */
 #panel {
   width: 272px;
