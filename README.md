@@ -2,7 +2,7 @@
 
 Interactive 3D DEM (Digital Elevation Model) terrain visualization engine built with **Three.js** — real elevation data from Korean mountains rendered as explorable 3D terrain, directly in the browser, no backend required.
 
-**🔗 Live demo:** _add your GitHub Pages link here after deploying_
+**🔗 Live demo:https://tranlan1218.github.io/geotwin-explorer/
 **👤 Author:** Lan Tran-Thi Ngoc
 
 ![screenshot](screenshot.png)
